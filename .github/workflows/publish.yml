@@ -1,0 +1,77 @@
+name: Publish analyzer
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contract-feed
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Pack tagged version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          echo "AnalyzerVersion=$version" >> "$GITHUB_ENV"
+          dotnet pack src/ContractAnalyzer -c Release -p:Version="$version" -o artifacts/new
+      - name: Check allowed and forbidden methods
+        run: |
+          dotnet build tests/Consumer -p:Feed="$PWD/artifacts/new"
+          if dotnet build tests/Consumer --no-restore -p:BreakContract=true > invalid.log 2>&1; then
+            echo "Expected the build to fail on Delete"
+            exit 1
+          fi
+          cat invalid.log
+          grep -q "error CT001: .*'Delete'" invalid.log
+      - name: Archive package and collect all published versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" artifacts/new/*.nupkg --verify-tag --generate-notes
+          fi
+          mkdir -p artifacts/packages
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | select(.draft == false) | .assets[] | select(.name | startswith("AlexFrick.ContractAnalyzer.") and endswith(".nupkg")) | .browser_download_url' > assets.txt
+          while read -r url; do
+            curl --fail --location --retry 3 "$url" -o "artifacts/packages/${url##*/}"
+          done < assets.txt
+          test -s "artifacts/packages/AlexFrick.ContractAnalyzer.$AnalyzerVersion.nupkg"
+      - name: Build static NuGet feed
+        run: |
+          dotnet tool restore
+          dotnet sleet push artifacts/packages
+          dotnet sleet gallery update
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: artifacts/feed
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

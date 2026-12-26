@@ -1,0 +1,10 @@
+{
+  "sources": [
+    {
+      "name": "contracts",
+      "type": "local",
+      "path": "./artifacts/feed",
+      "baseURI": "https://alexfrick-dev.github.io/contract-analyzer/"
+    }
+  ]
+}
