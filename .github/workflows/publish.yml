@@ -22,6 +22,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Require the tagged commit to be in main
+        run: |
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "::error::Release blocked. The tagged commit must be in the history of main."
+            exit 1
+          fi
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
@@ -31,10 +38,12 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           echo "AnalyzerVersion=$version" >> "$GITHUB_ENV"
           dotnet pack src/ContractAnalyzer -c Release -p:Version="$version" -o artifacts/new
-      - name: Check allowed and forbidden methods
+      - name: Verify the tagged analyzer package
         run: |
-          dotnet build tests/Consumer -p:Feed="$PWD/artifacts/new"
-          if dotnet build tests/Consumer --no-restore -p:BreakContract=true > invalid.log 2>&1; then
+          export NUGET_PACKAGES="$RUNNER_TEMP/contract-package"
+          package=(-p:UsePublishedPackage=true -p:Feed="$PWD/artifacts/new" -p:AnalyzerVersion="$AnalyzerVersion")
+          dotnet build tests/Consumer "${package[@]}"
+          if dotnet build tests/Consumer --no-restore "${package[@]}" -p:BreakContract=true > invalid.log 2>&1; then
             echo "Expected the build to fail on Delete"
             exit 1
           fi
