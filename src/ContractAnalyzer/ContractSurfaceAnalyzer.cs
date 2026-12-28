@@ -35,9 +35,14 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         "CT005", "Primary constructor is not allowed in implementation",
         "Primary constructor on type '{0}' is not allowed in Implementation",
         "Contracts", DiagnosticSeverity.Error, isEnabledByDefault: true);
+    private static readonly DiagnosticDescriptor BaseListRule = new(
+        "CT007", "Public type declares a base list in Implementation",
+        "Declare the base list for public type '{0}' in Contracts",
+        "Contracts", DiagnosticSeverity.Error, isEnabledByDefault: true);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(Rule, PropertyRule, ConstructorRule, TypeRule, PrimaryConstructorRule, EventRule);
+        ImmutableArray.Create(Rule, PropertyRule, ConstructorRule, TypeRule, PrimaryConstructorRule, EventRule,
+            BaseListRule);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -176,6 +181,13 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
             context.Node, context.CancellationToken) as INamedTypeSymbol;
         if (symbol == null)
             return;
+
+        if (context.Node is TypeDeclarationSyntax typeDeclaration &&
+            typeDeclaration.BaseList != null && IsPubliclyAccessible(symbol))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(
+                BaseListRule, typeDeclaration.BaseList.GetLocation(), symbol.Name));
+        }
 
         var primaryConstructor = GetPrimaryConstructorParameterList(context.Node);
         if (primaryConstructor != null && IsPubliclyAccessible(symbol))
