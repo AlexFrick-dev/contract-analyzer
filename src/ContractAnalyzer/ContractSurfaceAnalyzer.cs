@@ -178,7 +178,7 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
             return;
 
         var primaryConstructor = GetPrimaryConstructorParameterList(context.Node);
-        if (primaryConstructor != null)
+        if (primaryConstructor != null && IsPubliclyAccessible(symbol))
             context.ReportDiagnostic(Diagnostic.Create(
                 PrimaryConstructorRule, primaryConstructor.GetLocation(), symbol.Name));
 
@@ -202,6 +202,20 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
             _ => context.Node.GetLocation()
         };
         context.ReportDiagnostic(Diagnostic.Create(TypeRule, location, symbol.Name));
+    }
+
+    private static bool IsPubliclyAccessible(INamedTypeSymbol symbol)
+    {
+        INamedTypeSymbol? current = symbol;
+        while (current != null)
+        {
+            if (current.DeclaredAccessibility != Accessibility.Public)
+                return false;
+
+            current = current.ContainingType;
+        }
+
+        return true;
     }
 
     private static ParameterListSyntax? GetPrimaryConstructorParameterList(SyntaxNode node) => node switch
