@@ -1,7 +1,5 @@
 ; Unreleased rule changes
 
-## Unshipped
-
 ### New Rules
 
 Rule ID | Category | Severity | Notes
