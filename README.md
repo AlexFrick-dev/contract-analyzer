@@ -24,11 +24,12 @@ not require an implementation. Public fields and events are outside the current
 scope. Use C# 14 or later to compile all supported syntax, including partial
 constructors.
 
-## Choose an analyzer version
+## Upgrade to 0.2.0
 
-The NuGet package `0.1.0` checks public methods only (CT001). The source in
-this repository also checks CT002–CT005. To try all five rules with the
-.NET 10 SDK, run the following builds from the repository root.
+Version `0.2.0` adds CT002–CT005 to the public method check in `0.1.0`.
+All four new rules report errors, so existing builds may fail after the
+upgrade. To try all five rules with the .NET 10 SDK, run the following
+builds from the repository root.
 
 ```sh
 dotnet build tests/Consumer
@@ -40,7 +41,7 @@ The first build should pass. The second should report CT004 and CT005 on
 the analyzer `ProjectReference` from [Consumer.csproj](tests/Consumer/Consumer.csproj)
 and adjust its path to your checkout.
 
-## Install NuGet package 0.1.0 (CT001 only)
+## Install NuGet package 0.2.0
 
 Add the feed to the application's `NuGet.Config`. Keep nuget.org for other packages.
 
@@ -61,7 +62,7 @@ Add the feed to the application's `NuGet.Config`. Keep nuget.org for other packa
 In the consuming project, add this item inside an `ItemGroup`.
 
 ```xml
-<PackageReference Include="AlexFrick.ContractAnalyzer" Version="0.1.0" PrivateAssets="all" />
+<PackageReference Include="AlexFrick.ContractAnalyzer" Version="0.2.0" PrivateAssets="all" />
 ```
 
 See [the declaration](tests/Consumer/Contracts/Person.cs) and
@@ -83,7 +84,7 @@ that the published package accepts the valid Consumer and reports CT001 on
 ## Verify the published package
 
 Set `UsePublishedPackage=true` to make Consumer use the feed package instead of
-the local analyzer project. The default package version is `0.1.0`; override it
+the local analyzer project. The default package version is `0.2.0`; override it
 with `AnalyzerVersion` when needed. The second build is expected to fail with
 CT001 on `Delete`.
 
@@ -94,7 +95,7 @@ dotnet build tests/Consumer --no-restore -p:UsePublishedPackage=true -p:BreakCon
 
 ## Publish
 
-Push a tag such as `v0.1.0`. The workflow packs the tag version, checks both
+Push a tag such as `v0.2.0`. The workflow packs the tag version, checks both
 builds, and stores the package in a GitHub Release. Sleet rebuilds the public
 feed from all published release packages on each deployment. Keep older
 release assets available to preserve earlier package versions.

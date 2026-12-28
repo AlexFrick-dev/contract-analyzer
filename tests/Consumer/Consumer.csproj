@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <UsePublishedPackage Condition="'$(UsePublishedPackage)' == ''">false</UsePublishedPackage>
-    <AnalyzerVersion Condition="'$(AnalyzerVersion)' == ''">0.1.0</AnalyzerVersion>
+    <AnalyzerVersion Condition="'$(AnalyzerVersion)' == ''">0.2.0</AnalyzerVersion>
     <Feed Condition="'$(Feed)' == ''">https://alexfrick-dev.github.io/contract-analyzer/index.json</Feed>
     <RestoreSources Condition="'$(UsePublishedPackage)' == 'true'">$(Feed)</RestoreSources>
     <DefineConstants Condition="'$(BreakContract)' == 'true'">$(DefineConstants);BREAK_CT001</DefineConstants>
