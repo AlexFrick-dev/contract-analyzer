@@ -33,3 +33,17 @@ public partial class ContractPrimary(string value)
     public string Name => value;
 }
 public partial class CoveredPrimary { }
+
+#if BREAK_CT005
+public partial class EmptyPrimary { }
+public partial record RecordPrimary { }
+public partial struct StructPrimary { }
+public partial record struct RecordStructPrimary { }
+#endif
+
+#if BREAK_CT005_NESTED
+public partial class CoveredPrimaryContainer
+{
+    public partial class CoveredNestedPrimary { }
+}
+#endif
