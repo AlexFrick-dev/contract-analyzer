@@ -1,1 +1,7 @@
 ; Unreleased rule changes
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+CT002   | Contracts | Error | ContractSurfaceAnalyzer
