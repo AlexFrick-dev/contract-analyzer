@@ -52,7 +52,7 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeMethod(SyntaxNodeAnalysisContext context)
     {
         var method = (MethodDeclarationSyntax)context.Node;
-        if (!InFolder(method.SyntaxTree, "Implementation"))
+        if (GetFolder(context, method.SyntaxTree) != Folder.Implementation)
             return;
 
         var symbol = context.SemanticModel.GetDeclaredSymbol(method, context.CancellationToken);
@@ -61,7 +61,7 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
 
         var declaration = symbol.PartialDefinitionPart;
         if (declaration != null && declaration.DeclaringSyntaxReferences
-                .Any(reference => InFolder(reference.SyntaxTree, "Contracts")))
+                .Any(reference => GetFolder(context, reference.SyntaxTree) == Folder.Contracts))
             return;
 
         context.ReportDiagnostic(Diagnostic.Create(Rule, method.Identifier.GetLocation(), symbol.Name));
@@ -69,7 +69,7 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeProperty(SyntaxNodeAnalysisContext context)
     {
-        if (!InFolder(context.Node.SyntaxTree, "Implementation"))
+        if (GetFolder(context, context.Node.SyntaxTree) != Folder.Implementation)
             return;
 
         var symbol = context.Node switch
@@ -86,7 +86,7 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
 
         var declaration = symbol.PartialDefinitionPart;
         if (declaration != null && declaration.DeclaringSyntaxReferences
-                .Any(reference => InFolder(reference.SyntaxTree, "Contracts")))
+                .Any(reference => GetFolder(context, reference.SyntaxTree) == Folder.Contracts))
             return;
 
         var location = context.Node switch
@@ -100,7 +100,7 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeConstructor(SyntaxNodeAnalysisContext context)
     {
-        if (!InFolder(context.Node.SyntaxTree, "Implementation"))
+        if (GetFolder(context, context.Node.SyntaxTree) != Folder.Implementation)
             return;
 
         var constructor = (ConstructorDeclarationSyntax)context.Node;
@@ -111,7 +111,7 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
 
         var declaration = symbol.PartialDefinitionPart;
         if (declaration != null && declaration.DeclaringSyntaxReferences
-                .Any(reference => InFolder(reference.SyntaxTree, "Contracts")))
+                .Any(reference => GetFolder(context, reference.SyntaxTree) == Folder.Contracts))
             return;
 
         context.ReportDiagnostic(Diagnostic.Create(
@@ -120,7 +120,7 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeType(SyntaxNodeAnalysisContext context)
     {
-        if (!InFolder(context.Node.SyntaxTree, "Implementation"))
+        if (GetFolder(context, context.Node.SyntaxTree) != Folder.Implementation)
             return;
 
         var symbol = context.SemanticModel.GetDeclaredSymbol(
@@ -138,7 +138,7 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
 
         var hasAllowedContractPart = context.Node is TypeDeclarationSyntax &&
             symbol.DeclaringSyntaxReferences.Any(reference =>
-                InFolder(reference.SyntaxTree, "Contracts") &&
+                GetFolder(context, reference.SyntaxTree) == Folder.Contracts &&
                 reference.GetSyntax() is TypeDeclarationSyntax declaration &&
                 declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
 
@@ -163,7 +163,26 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         _ => null
     };
 
-    private static bool InFolder(SyntaxTree tree, string name) =>
-        ("/" + tree.FilePath.Replace('\\', '/')).IndexOf(
-            "/" + name + "/", StringComparison.OrdinalIgnoreCase) >= 0;
+    private enum Folder { Other, Contracts, Implementation }
+
+    private static Folder GetFolder(SyntaxNodeAnalysisContext context, SyntaxTree tree)
+    {
+        var path = tree.FilePath.Replace('\\', '/');
+        var options = context.Options.AnalyzerConfigOptionsProvider.GlobalOptions;
+        if (options.TryGetValue("build_property.ProjectDir", out var directory) &&
+            !string.IsNullOrEmpty(directory))
+        {
+            var root = directory.Replace('\\', '/').TrimEnd('/') + "/";
+            if (path.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                path = path.Substring(root.Length);
+        }
+
+        // The closest matching directory owns the file, including for linked sources.
+        path = "/" + path;
+        var contracts = path.LastIndexOf("/Contracts/", StringComparison.OrdinalIgnoreCase);
+        var implementation = path.LastIndexOf("/Implementation/", StringComparison.OrdinalIgnoreCase);
+        if (contracts > implementation)
+            return Folder.Contracts;
+        return implementation >= 0 ? Folder.Implementation : Folder.Other;
+    }
 }

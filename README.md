@@ -1,6 +1,9 @@
 # ContractAnalyzer
 
 The analyzer checks the public contract between `Contracts` and `Implementation`.
+It looks for these directories below the project root. If both names occur
+in a path, the directory closest to the file determines its role. For linked
+files outside the project, the analyzer uses the physical source path.
 For all supported partial members, Roslyn matches the signatures.
 
 - CT001 requires every public method in `Implementation` to have a matching
