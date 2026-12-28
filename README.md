@@ -95,7 +95,12 @@ dotnet build tests/Consumer --no-restore -p:UsePublishedPackage=true -p:BreakCon
 
 ## Publish
 
-Push a tag such as `v0.2.0`. The workflow packs the tag version, checks both
-builds, and stores the package in a GitHub Release. Sleet rebuilds the public
+After merging the release changes, tag a commit on `main` and push the tag
+(for example, `v0.2.0`). The workflow stops before packaging if the tagged
+commit is outside the history of `origin/main`. After a squash or rebase
+merge, tag the resulting commit on `main`.
+
+The workflow packs the tag version, checks both builds, and stores the
+package in a GitHub Release. Sleet rebuilds the public
 feed from all published release packages on each deployment. Keep older
 release assets available to preserve earlier package versions.
