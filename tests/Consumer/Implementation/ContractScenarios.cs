@@ -30,6 +30,9 @@ public delegate void ImplementationDelegate();
 
 #if BREAK_CT005
 public partial class CoveredPrimary(int value) { }
+#endif
+
+#if BREAK_CT005_INTERNAL
 internal class InternalPrimary(int value) { }
 #endif
 

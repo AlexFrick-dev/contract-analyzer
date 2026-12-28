@@ -9,7 +9,8 @@ $consumerProject = Join-Path $repoRoot 'tests\Consumer\Consumer.csproj'
 function Invoke-ConsumerBuild {
     param([string[]]$BuildArguments)
 
-    $output = & dotnet @BuildArguments 2>&1
+    # Keep one line per error. The default MSBuild summary repeats diagnostics.
+    $output = & dotnet @BuildArguments -tl:off -clp:ErrorsOnly 2>&1
     $exitCode = $LASTEXITCODE
     [pscustomobject]@{
         ExitCode = $exitCode
@@ -38,11 +39,11 @@ function Assert-Diagnostics {
     )
 
     $actualIds = @(
-        [regex]::Matches($Result.Output, '\bCT00[1-5]\b') |
-            ForEach-Object { $_.Value } |
-            Sort-Object -Unique
+        [regex]::Matches($Result.Output, '(?im):\s*error(?:[ \t]+([^\s:]+))?[ \t]*:') |
+            ForEach-Object { if ($_.Groups[1].Success) { $_.Groups[1].Value } else { '<no code>' } } |
+            Sort-Object
     )
-    $expected = @($ExpectedIds | Sort-Object -Unique)
+    $expected = @($ExpectedIds | Sort-Object)
     if ($Result.ExitCode -eq 0 -or ($actualIds -join ',') -ne ($expected -join ',')) {
         throw "${Label} expected diagnostics [$($expected -join ',')], got [$($actualIds -join ',')].`n$($Result.Output)"
     }
@@ -68,6 +69,7 @@ $scenarios = @(
     @{ Name = 'CT004Enum'; Expected = @('CT004') },
     @{ Name = 'CT004Delegate'; Expected = @('CT004') },
     @{ Name = 'CT005'; Expected = @('CT005') },
+    @{ Name = 'CT005Internal'; Expected = @('CT005') },
     @{ Name = 'CT004AndCT005'; Expected = @('CT004', 'CT005') }
 )
 
