@@ -1,12 +1,32 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <UsePublishedPackage Condition="'$(UsePublishedPackage)' == ''">false</UsePublishedPackage>
     <AnalyzerVersion Condition="'$(AnalyzerVersion)' == ''">0.1.0</AnalyzerVersion>
     <Feed Condition="'$(Feed)' == ''">https://alexfrick-dev.github.io/contract-analyzer/index.json</Feed>
-    <RestoreSources>$(Feed)</RestoreSources>
-    <DefineConstants Condition="'$(BreakContract)' == 'true'">$(DefineConstants);BREAK_CONTRACT</DefineConstants>
+    <RestoreSources Condition="'$(UsePublishedPackage)' == 'true'">$(Feed)</RestoreSources>
+    <DefineConstants Condition="'$(BreakContract)' == 'true'">$(DefineConstants);BREAK_CT001</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT001'">$(DefineConstants);BREAK_CT001</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT002Property'">$(DefineConstants);BREAK_CT002_PROPERTY</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT002Indexer'">$(DefineConstants);BREAK_CT002_INDEXER</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT003'">$(DefineConstants);BREAK_CT003</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT004Class'">$(DefineConstants);BREAK_CT004_CLASS</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT004Struct'">$(DefineConstants);BREAK_CT004_STRUCT</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT004Interface'">$(DefineConstants);BREAK_CT004_INTERFACE</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT004Record'">$(DefineConstants);BREAK_CT004_RECORD</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT004Enum'">$(DefineConstants);BREAK_CT004_ENUM</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT004Delegate'">$(DefineConstants);BREAK_CT004_DELEGATE</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT005'">$(DefineConstants);BREAK_CT005</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT004AndCT005'">$(DefineConstants);BREAK_CT004_AND_CT005</DefineConstants>
   </PropertyGroup>
-  <ItemGroup>
+
+  <ItemGroup Condition="'$(UsePublishedPackage)' != 'true'">
+    <ProjectReference Include="../../src/ContractAnalyzer/ContractAnalyzer.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UsePublishedPackage)' == 'true'">
     <PackageReference Include="AlexFrick.ContractAnalyzer" Version="[$(AnalyzerVersion)]" PrivateAssets="all" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,35 @@
+namespace Consumer;
+
+#if BREAK_CT004_CLASS
+public partial class MissingClass { }
+#endif
+
+#if BREAK_CT004_STRUCT
+public partial struct MissingStruct { }
+#endif
+
+#if BREAK_CT004_INTERFACE
+public partial interface MissingInterface { }
+#endif
+
+#if BREAK_CT004_RECORD
+public partial record MissingRecord { }
+public partial record struct MissingRecordStruct { }
+#endif
+
+#if BREAK_CT004_ENUM
+public enum ImplementationEnum { Value }
+#endif
+
+#if BREAK_CT004_DELEGATE
+public delegate void ImplementationDelegate();
+#endif
+
+#if BREAK_CT005
+public partial class CoveredPrimary(int value) { }
+internal class InternalPrimary(int value) { }
+#endif
+
+#if BREAK_CT004_AND_CT005
+public partial class MissingPrimary(int value) { }
+#endif
