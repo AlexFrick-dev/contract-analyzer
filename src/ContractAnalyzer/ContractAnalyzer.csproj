@@ -7,7 +7,7 @@
     <PackageId>AlexFrick.ContractAnalyzer</PackageId>
     <Version>0.1.0</Version>
     <Authors>AlexFrick-dev</Authors>
-    <Description>Require public C# methods in Implementation to have a partial declaration in Contracts.</Description>
+    <Description>Validate the public C# API contract between Contracts and Implementation.</Description>
     <RepositoryUrl>https://github.com/AlexFrick-dev/contract-analyzer</RepositoryUrl>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
