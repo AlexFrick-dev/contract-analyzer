@@ -22,9 +22,16 @@ For all supported partial members, Roslyn matches the signatures.
   non-public types, and in `Contracts` are allowed.
 - CT006 requires every public event in `Implementation` to have a matching
   partial declaration in `Contracts`.
+- CT007 rejects base lists on public classes, structs, records and interfaces
+  in `Implementation` when all containing types are public. This includes
+  record structs. Declare class bases and implemented or inherited interfaces
+  in `Contracts`; an identical base list there does not suppress CT007.
 
 Private helpers are allowed. Members and types declared only in `Contracts` do
 not require an implementation. Public fields are outside the current scope.
+CT007 does not restrict member types, generic `where` constraints, explicit
+interface member implementations, or base constructor initializers. Non-public
+types and public nested types inside non-public types are allowed.
 Use C# 14 or later to compile all supported syntax, including partial
 constructors and events.
 
@@ -81,7 +88,7 @@ Run the verification script from the repository root with the .NET 10 SDK.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/verify-contracts.ps1
 ```
 
-The script checks CT001–CT006 against the local analyzer. It then verifies
+The script checks CT001–CT007 against the local analyzer. It then verifies
 that the published package accepts the valid Consumer and reports CT001 on
 `Delete`.
 
