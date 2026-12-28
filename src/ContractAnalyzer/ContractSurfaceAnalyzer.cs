@@ -23,9 +23,13 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         "CT003", "Public constructor missing from contract",
         "Declare a partial constructor for '{0}' in Contracts before implementing it",
         "Contracts", DiagnosticSeverity.Error, isEnabledByDefault: true);
+    private static readonly DiagnosticDescriptor TypeRule = new(
+        "CT004", "Public type has no valid contract declaration",
+        "Public type '{0}' must be declared in Contracts; only class, struct, interface, and record types may also appear in Implementation",
+        "Contracts", DiagnosticSeverity.Error, isEnabledByDefault: true);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(Rule, PropertyRule, ConstructorRule);
+        ImmutableArray.Create(Rule, PropertyRule, ConstructorRule, TypeRule);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -35,6 +39,9 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         context.RegisterSyntaxNodeAction(AnalyzeProperty,
             SyntaxKind.PropertyDeclaration, SyntaxKind.IndexerDeclaration);
         context.RegisterSyntaxNodeAction(AnalyzeConstructor, SyntaxKind.ConstructorDeclaration);
+        context.RegisterSyntaxNodeAction(AnalyzeType,
+            SyntaxKind.ClassDeclaration, SyntaxKind.StructDeclaration, SyntaxKind.InterfaceDeclaration,
+            SyntaxKind.RecordDeclaration, SyntaxKind.EnumDeclaration, SyntaxKind.DelegateDeclaration);
     }
 
     private static void AnalyzeMethod(SyntaxNodeAnalysisContext context)
@@ -104,6 +111,35 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
 
         context.ReportDiagnostic(Diagnostic.Create(
             ConstructorRule, constructor.ParameterList.GetLocation(), symbol.ContainingType.Name));
+    }
+
+    private static void AnalyzeType(SyntaxNodeAnalysisContext context)
+    {
+        if (!InFolder(context.Node.SyntaxTree, "Implementation"))
+            return;
+
+        var symbol = context.SemanticModel.GetDeclaredSymbol(
+            context.Node, context.CancellationToken) as INamedTypeSymbol;
+        if (symbol?.DeclaredAccessibility != Accessibility.Public)
+            return;
+
+        var hasAllowedContractPart = context.Node is TypeDeclarationSyntax &&
+            symbol.DeclaringSyntaxReferences.Any(reference =>
+                InFolder(reference.SyntaxTree, "Contracts") &&
+                reference.GetSyntax() is TypeDeclarationSyntax declaration &&
+                declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
+
+        if (hasAllowedContractPart)
+            return;
+
+        var location = context.Node switch
+        {
+            TypeDeclarationSyntax declaration => declaration.Identifier.GetLocation(),
+            EnumDeclarationSyntax declaration => declaration.Identifier.GetLocation(),
+            DelegateDeclarationSyntax declaration => declaration.Identifier.GetLocation(),
+            _ => context.Node.GetLocation()
+        };
+        context.ReportDiagnostic(Diagnostic.Create(TypeRule, location, symbol.Name));
     }
 
     private static bool InFolder(SyntaxTree tree, string name) =>
