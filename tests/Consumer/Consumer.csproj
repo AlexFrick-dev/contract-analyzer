@@ -24,6 +24,8 @@
     <DefineConstants Condition="'$(ContractScenario)' == 'CT004AndCT005'">$(DefineConstants);BREAK_CT004_AND_CT005</DefineConstants>
     <DefineConstants Condition="'$(ContractScenario)' == 'CT006FieldLike'">$(DefineConstants);BREAK_CT006_FIELD_LIKE</DefineConstants>
     <DefineConstants Condition="'$(ContractScenario)' == 'CT006Custom'">$(DefineConstants);BREAK_CT006_CUSTOM</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT007'">$(DefineConstants);BREAK_CT007</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT007Exemptions'">$(DefineConstants);BREAK_CT007_EXEMPTIONS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(UsePublishedPackage)' != 'true'">

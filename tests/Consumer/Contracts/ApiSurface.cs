@@ -47,3 +47,46 @@ public partial class CoveredPrimaryContainer
     public partial class CoveredNestedPrimary { }
 }
 #endif
+
+#if BREAK_CT007
+public class Ct007BaseClass { }
+public record Ct007BaseRecord { }
+public interface ICt007Contract { }
+
+public partial class Ct007Class { }
+public partial class Ct007Multiple { }
+public partial struct Ct007Struct { }
+public partial record Ct007Record { }
+public partial record struct Ct007RecordStruct { }
+public partial interface Ct007Derived { }
+
+public partial class Ct007Container
+{
+    public partial class Ct007Nested { }
+}
+
+public partial class Ct007Identical : ICt007Contract { }
+#endif
+
+#if BREAK_CT007_EXEMPTIONS
+public interface ICt007Exempt
+{
+}
+
+public interface ICt007Run
+{
+    void Run();
+}
+
+public class Ct007ContractBase { }
+public interface Ct007ContractOnlyDerived : ICt007Exempt { }
+public partial class Ct007ExplicitImplementation : ICt007Run { }
+public partial class Ct007BaseInitializer { }
+public partial class Ct007Generic<T> where T : ICt007Exempt { }
+public partial class Ct007NestedHelpers { }
+
+internal partial class Ct007InternalContainer
+{
+    public partial class Ct007PublicNested { }
+}
+#endif

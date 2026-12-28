@@ -78,3 +78,51 @@ public partial class CoveredClass
     }
 }
 #endif
+
+#if BREAK_CT007
+public partial class Ct007Class : Ct007BaseClass { }
+public partial class Ct007Multiple : Ct007BaseClass, ICt007Contract { }
+public partial struct Ct007Struct : ICt007Contract { }
+public partial record Ct007Record : Ct007BaseRecord { }
+public partial record struct Ct007RecordStruct : ICt007Contract { }
+public partial interface Ct007Derived : ICt007Contract { }
+
+public partial class Ct007Container
+{
+    public partial class Ct007Nested : ICt007Contract { }
+}
+
+public partial class Ct007Identical : ICt007Contract { }
+#endif
+
+#if BREAK_CT007_EXEMPTIONS
+internal class Ct007InternalType : ICt007Exempt { }
+
+public partial class Ct007ExplicitImplementation
+{
+    void ICt007Run.Run() { }
+}
+
+public partial class Ct007BaseInitializer
+{
+    protected Ct007BaseInitializer() : base() { }
+}
+
+public partial class Ct007Generic<T> where T : ICt007Exempt
+{
+    internal ICt007Exempt Field = null!;
+    internal ICt007Exempt Property => Field;
+    private ICt007Exempt Echo(ICt007Exempt value) => value;
+}
+
+public partial class Ct007NestedHelpers
+{
+    private class Ct007PrivateNested : ICt007Exempt { }
+    internal class Ct007InternalNested : Ct007ContractBase { }
+}
+
+internal partial class Ct007InternalContainer
+{
+    public partial class Ct007PublicNested : ICt007Exempt { }
+}
+#endif

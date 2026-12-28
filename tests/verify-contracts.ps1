@@ -24,7 +24,7 @@ function Assert-BuildPasses {
         [pscustomobject]$Result
     )
 
-    if ($Result.ExitCode -ne 0 -or $Result.Output -match '\bCT00[1-6]\b') {
+    if ($Result.ExitCode -ne 0 -or $Result.Output -match '\bCT00[1-7]\b') {
         throw "${Label} failed.`n$($Result.Output)"
     }
 
@@ -74,7 +74,9 @@ $scenarios = @(
     @{ Name = 'CT005Inaccessible'; Expected = @('CT004') },
     @{ Name = 'CT004AndCT005'; Expected = @('CT004', 'CT005') },
     @{ Name = 'CT006FieldLike'; Expected = @('CT006') },
-    @{ Name = 'CT006Custom'; Expected = @('CT006') }
+    @{ Name = 'CT006Custom'; Expected = @('CT006') },
+    @{ Name = 'CT007'; Expected = @('CT007', 'CT007', 'CT007', 'CT007', 'CT007', 'CT007', 'CT007', 'CT007') },
+    @{ Name = 'CT007Exemptions'; Expected = @() }
 )
 
 foreach ($scenario in $scenarios) {
