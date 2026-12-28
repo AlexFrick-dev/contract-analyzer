@@ -1,5 +1,5 @@
 param(
-    [string]$AnalyzerVersion = '0.2.0'
+    [string]$AnalyzerVersion = '0.3.0'
 )
 
 $ErrorActionPreference = 'Stop'

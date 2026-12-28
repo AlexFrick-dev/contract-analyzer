@@ -35,24 +35,32 @@ types and public nested types inside non-public types are allowed.
 Use C# 14 or later to compile all supported syntax, including partial
 constructors and events.
 
-## Upgrade to 0.2.0
+## Upgrade to 0.3.0
 
-Version `0.2.0` adds CT002–CT005 to the public method check in `0.1.0`.
-All four new rules report errors, so existing builds may fail after the
-upgrade. To try all five rules with the .NET 10 SDK, run the following
-builds from the repository root.
+Version `0.3.0` adds two rules that can break existing builds. To fix CT006,
+declare public events as partial events in `Contracts` and implement their
+`add` and `remove` accessors in `Implementation`. To fix CT007, move base
+lists on publicly accessible types to `Contracts`.
+
+CT005 now checks primary constructors only when the type and all its
+containing types are public.
+
+To try the new rules with the .NET 10 SDK, run these builds from the
+repository root.
 
 ```sh
 dotnet build tests/Consumer
-dotnet build tests/Consumer -p:ContractScenario=CT004RecordStruct
+dotnet build tests/Consumer -p:ContractScenario=CT006FieldLike
+dotnet build tests/Consumer -p:ContractScenario=CT007
 ```
 
-The first build should pass. The second should report CT004 and CT005 on
-`MissingRecordStruct`. To use the local analyzer in your own project, copy
+The first build should pass. The second should report CT006 on
+`MissingFieldLike`. The third should report eight CT007 errors.
+To use the local analyzer in your own project, copy
 the analyzer `ProjectReference` from [Consumer.csproj](tests/Consumer/Consumer.csproj)
 and adjust its path to your checkout.
 
-## Install NuGet package 0.2.0
+## Install NuGet package 0.3.0
 
 Add the feed to the application's `NuGet.Config`. Keep nuget.org for other packages.
 
@@ -73,7 +81,7 @@ Add the feed to the application's `NuGet.Config`. Keep nuget.org for other packa
 In the consuming project, add this item inside an `ItemGroup`.
 
 ```xml
-<PackageReference Include="AlexFrick.ContractAnalyzer" Version="0.2.0" PrivateAssets="all" />
+<PackageReference Include="AlexFrick.ContractAnalyzer" Version="0.3.0" PrivateAssets="all" />
 ```
 
 See [the declaration](tests/Consumer/Contracts/Person.cs) and
@@ -95,7 +103,7 @@ that the published package accepts the valid Consumer and reports CT001 on
 ## Verify the published package
 
 Set `UsePublishedPackage=true` to make Consumer use the feed package instead of
-the local analyzer project. The default package version is `0.2.0`; override it
+the local analyzer project. The default package version is `0.3.0`. Override it
 with `AnalyzerVersion` when needed. The second build is expected to fail with
 CT001 on `Delete`.
 
@@ -107,7 +115,7 @@ dotnet build tests/Consumer --no-restore -p:UsePublishedPackage=true -p:BreakCon
 ## Publish
 
 After merging the release changes, tag a commit on `main` and push the tag
-(for example, `v0.2.0`). The workflow stops before packaging if the tagged
+(for example, `v0.3.0`). The workflow stops before packaging if the tagged
 commit is outside the history of `origin/main`. After a squash or rebase
 merge, tag the resulting commit on `main`.
 

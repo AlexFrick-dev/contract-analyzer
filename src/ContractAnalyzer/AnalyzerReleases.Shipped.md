@@ -1,3 +1,12 @@
+## Release 0.3.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-------
+CT006   | Contracts | Error | ContractSurfaceAnalyzer
+CT007   | Contracts | Error | ContractSurfaceAnalyzer
+
 ## Release 0.2.0
 
 ### New Rules

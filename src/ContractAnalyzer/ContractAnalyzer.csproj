@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <PackageId>AlexFrick.ContractAnalyzer</PackageId>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Authors>AlexFrick-dev</Authors>
     <Description>Validate the public C# API contract between Contracts and Implementation.</Description>
     <RepositoryUrl>https://github.com/AlexFrick-dev/contract-analyzer</RepositoryUrl>
