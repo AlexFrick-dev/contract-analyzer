@@ -24,7 +24,23 @@ not require an implementation. Public fields and events are outside the current
 scope. Use C# 14 or later to compile all supported syntax, including partial
 constructors.
 
-## Install
+## Choose an analyzer version
+
+The NuGet package `0.1.0` checks public methods only (CT001). The source in
+this repository also checks CT002–CT005. To try all five rules with the
+.NET 10 SDK, run the following builds from the repository root.
+
+```sh
+dotnet build tests/Consumer
+dotnet build tests/Consumer -p:ContractScenario=CT004RecordStruct
+```
+
+The first build should pass. The second should report CT004 and CT005 on
+`MissingRecordStruct`. To use the local analyzer in your own project, copy
+the analyzer `ProjectReference` from [Consumer.csproj](tests/Consumer/Consumer.csproj)
+and adjust its path to your checkout.
+
+## Install NuGet package 0.1.0 (CT001 only)
 
 Add the feed to the application's `NuGet.Config`. Keep nuget.org for other packages.
 
@@ -54,16 +70,15 @@ See [the declaration](tests/Consumer/Contracts/Person.cs) and
 ## Verify the local analyzer
 
 The Consumer project uses the analyzer project from this repository by default.
-With the .NET 10 SDK, run the full local and published-package verification from
-the repository root:
+Run the verification script from the repository root with the .NET 10 SDK.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/verify-contracts.ps1
 ```
 
-The script builds the valid Consumer and checks scenarios for CT001–CT005,
-including the case where a public primary constructor without a contract
-reports both CT004 and CT005.
+The script checks CT001–CT005 against the local analyzer. It then verifies
+that the published package accepts the valid Consumer and reports CT001 on
+`Delete`.
 
 ## Verify the published package
 
