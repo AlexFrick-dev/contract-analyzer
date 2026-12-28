@@ -39,3 +39,21 @@ internal class InternalPrimary(int value) { }
 #if BREAK_CT004_AND_CT005
 public partial class MissingPrimary(int value) { }
 #endif
+
+#if BREAK_CT006_FIELD_LIKE
+public partial class CoveredClass
+{
+    public event System.Action MissingFieldLike;
+}
+#endif
+
+#if BREAK_CT006_CUSTOM
+public partial class CoveredClass
+{
+    public event System.Action MissingCustom
+    {
+        add { }
+        remove { }
+    }
+}
+#endif

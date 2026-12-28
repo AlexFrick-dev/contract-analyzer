@@ -53,3 +53,4 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/verify-contracts.p
 ## Журнал изменений
 
 - 2026-12-28 — docs(todo): описать контракт публичных событий
+- 2026-12-28 — feat(analyzer): check public event contracts
