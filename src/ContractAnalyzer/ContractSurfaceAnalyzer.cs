@@ -19,9 +19,13 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         "CT002", "Public property or indexer missing from contract",
         "Declare '{0}' as a partial property or indexer in Contracts before implementing it",
         "Contracts", DiagnosticSeverity.Error, isEnabledByDefault: true);
+    private static readonly DiagnosticDescriptor ConstructorRule = new(
+        "CT003", "Public constructor missing from contract",
+        "Declare a partial constructor for '{0}' in Contracts before implementing it",
+        "Contracts", DiagnosticSeverity.Error, isEnabledByDefault: true);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(Rule, PropertyRule);
+        ImmutableArray.Create(Rule, PropertyRule, ConstructorRule);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -30,6 +34,7 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         context.RegisterSyntaxNodeAction(AnalyzeMethod, SyntaxKind.MethodDeclaration);
         context.RegisterSyntaxNodeAction(AnalyzeProperty,
             SyntaxKind.PropertyDeclaration, SyntaxKind.IndexerDeclaration);
+        context.RegisterSyntaxNodeAction(AnalyzeConstructor, SyntaxKind.ConstructorDeclaration);
     }
 
     private static void AnalyzeMethod(SyntaxNodeAnalysisContext context)
@@ -79,6 +84,26 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
             _ => context.Node.GetLocation()
         };
         context.ReportDiagnostic(Diagnostic.Create(PropertyRule, location, symbol.Name));
+    }
+
+    private static void AnalyzeConstructor(SyntaxNodeAnalysisContext context)
+    {
+        if (!InFolder(context.Node.SyntaxTree, "Implementation"))
+            return;
+
+        var constructor = (ConstructorDeclarationSyntax)context.Node;
+        var symbol = context.SemanticModel.GetDeclaredSymbol(constructor, context.CancellationToken);
+        if (symbol?.MethodKind != MethodKind.Constructor || symbol.IsStatic ||
+            symbol.DeclaredAccessibility != Accessibility.Public)
+            return;
+
+        var declaration = symbol.PartialDefinitionPart;
+        if (declaration != null && declaration.DeclaringSyntaxReferences
+                .Any(reference => InFolder(reference.SyntaxTree, "Contracts")))
+            return;
+
+        context.ReportDiagnostic(Diagnostic.Create(
+            ConstructorRule, constructor.ParameterList.GetLocation(), symbol.ContainingType.Name));
     }
 
     private static bool InFolder(SyntaxTree tree, string name) =>
