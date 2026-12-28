@@ -18,11 +18,13 @@ For all supported partial members, Roslyn matches the signatures.
   and delegates are allowed in `Implementation`.
 - CT005 rejects primary constructors in `Implementation`, including on
   non-public types. Primary constructors in `Contracts` are allowed.
+- CT006 requires every public event in `Implementation` to have a matching
+  partial declaration in `Contracts`.
 
 Private helpers are allowed. Members and types declared only in `Contracts` do
-not require an implementation. Public fields and events are outside the current
-scope. Use C# 14 or later to compile all supported syntax, including partial
-constructors.
+not require an implementation. Public fields are outside the current scope.
+Use C# 14 or later to compile all supported syntax, including partial
+constructors and events.
 
 ## Upgrade to 0.2.0
 
@@ -77,7 +79,7 @@ Run the verification script from the repository root with the .NET 10 SDK.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/verify-contracts.ps1
 ```
 
-The script checks CT001–CT005 against the local analyzer. It then verifies
+The script checks CT001–CT006 against the local analyzer. It then verifies
 that the published package accepts the valid Consumer and reports CT001 on
 `Delete`.
 
