@@ -68,8 +68,10 @@ $scenarios = @(
     @{ Name = 'CT004RecordStruct'; Expected = @('CT004', 'CT005') },
     @{ Name = 'CT004Enum'; Expected = @('CT004') },
     @{ Name = 'CT004Delegate'; Expected = @('CT004') },
-    @{ Name = 'CT005'; Expected = @('CT005') },
-    @{ Name = 'CT005Internal'; Expected = @('CT005') },
+    @{ Name = 'CT005'; Expected = @('CT005', 'CT005', 'CT005', 'CT005', 'CT005') },
+    @{ Name = 'CT005Internal'; Expected = @() },
+    @{ Name = 'CT005Nested'; Expected = @('CT005') },
+    @{ Name = 'CT005Inaccessible'; Expected = @('CT004') },
     @{ Name = 'CT004AndCT005'; Expected = @('CT004', 'CT005') },
     @{ Name = 'CT006FieldLike'; Expected = @('CT006') },
     @{ Name = 'CT006Custom'; Expected = @('CT006') }
@@ -80,7 +82,12 @@ foreach ($scenario in $scenarios) {
         'build', $consumerProject, '--no-restore', '--no-incremental', '--nologo',
         '-p:UsePublishedPackage=false', "-p:ContractScenario=$($scenario.Name)"
     )
-    Assert-Diagnostics $scenario.Name $scenario.Expected $result
+    if ($scenario.Expected.Count -eq 0) {
+        Assert-BuildPasses $scenario.Name $result
+    }
+    else {
+        Assert-Diagnostics $scenario.Name $scenario.Expected $result
+    }
 }
 
 $publishedBuild = Invoke-ConsumerBuild @(

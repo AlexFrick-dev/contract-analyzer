@@ -30,10 +30,31 @@ public delegate void ImplementationDelegate();
 
 #if BREAK_CT005
 public partial class CoveredPrimary(int value) { }
+public partial class EmptyPrimary() { }
+public partial record RecordPrimary(int value) { }
+public partial struct StructPrimary(int value) { }
+public partial record struct RecordStructPrimary(int value) { }
 #endif
 
 #if BREAK_CT005_INTERNAL
 internal class InternalPrimary(int value) { }
+file class FilePrimary(int value) { }
+#endif
+
+#if BREAK_CT005_NESTED
+public partial class CoveredPrimaryContainer
+{
+    private class PrivateNestedPrimary(int value) { }
+    internal class InternalNestedPrimary(int value) { }
+    public partial class CoveredNestedPrimary(int value) { }
+}
+#endif
+
+#if BREAK_CT005_INACCESSIBLE
+internal class InternalContainer
+{
+    public class NestedPrimary(int value) { }
+}
 #endif
 
 #if BREAK_CT004_AND_CT005
