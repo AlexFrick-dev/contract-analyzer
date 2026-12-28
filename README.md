@@ -14,7 +14,8 @@ For all supported partial members, Roslyn matches the signatures.
   `Implementation` to have a matching partial declaration in `Contracts`.
 - CT004 requires public classes, structs, interfaces and records in
   `Implementation` to have a matching partial declaration in `Contracts`.
-  Enums and delegates belong only in `Contracts`.
+  Public enums and delegates belong only in `Contracts`. Non-public enums
+  and delegates are allowed in `Implementation`.
 - CT005 rejects primary constructors in `Implementation`, including on
   non-public types. Primary constructors in `Contracts` are allowed.
 
