@@ -19,6 +19,10 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         "CT002", "Public property or indexer missing from contract",
         "Declare '{0}' as a partial property or indexer in Contracts before implementing it",
         "Contracts", DiagnosticSeverity.Error, isEnabledByDefault: true);
+    private static readonly DiagnosticDescriptor EventRule = new(
+        "CT006", "Public event missing from contract",
+        "Declare '{0}' as a partial event in Contracts before implementing it",
+        "Contracts", DiagnosticSeverity.Error, isEnabledByDefault: true);
     private static readonly DiagnosticDescriptor ConstructorRule = new(
         "CT003", "Public constructor missing from contract",
         "Declare a partial constructor for '{0}' in Contracts before implementing it",
@@ -33,7 +37,7 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         "Contracts", DiagnosticSeverity.Error, isEnabledByDefault: true);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(Rule, PropertyRule, ConstructorRule, TypeRule, PrimaryConstructorRule);
+        ImmutableArray.Create(Rule, PropertyRule, ConstructorRule, TypeRule, PrimaryConstructorRule, EventRule);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -42,6 +46,8 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         context.RegisterSyntaxNodeAction(AnalyzeMethod, SyntaxKind.MethodDeclaration);
         context.RegisterSyntaxNodeAction(AnalyzeProperty,
             SyntaxKind.PropertyDeclaration, SyntaxKind.IndexerDeclaration);
+        context.RegisterSyntaxNodeAction(AnalyzeEventField, SyntaxKind.EventFieldDeclaration);
+        context.RegisterSyntaxNodeAction(AnalyzeEvent, SyntaxKind.EventDeclaration);
         context.RegisterSyntaxNodeAction(AnalyzeConstructor, SyntaxKind.ConstructorDeclaration);
         context.RegisterSyntaxNodeAction(AnalyzeType,
             SyntaxKind.ClassDeclaration, SyntaxKind.StructDeclaration, SyntaxKind.InterfaceDeclaration,
@@ -116,6 +122,49 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
 
         context.ReportDiagnostic(Diagnostic.Create(
             ConstructorRule, constructor.ParameterList.GetLocation(), symbol.ContainingType.Name));
+    }
+
+    private static void AnalyzeEventField(SyntaxNodeAnalysisContext context)
+    {
+        var eventField = (EventFieldDeclarationSyntax)context.Node;
+        if (GetFolder(context, eventField.SyntaxTree) != Folder.Implementation)
+            return;
+
+        foreach (var variable in eventField.Declaration.Variables)
+        {
+            if (context.SemanticModel.GetDeclaredSymbol(variable, context.CancellationToken)
+                    is not IEventSymbol symbol || symbol.DeclaredAccessibility != Accessibility.Public)
+                continue;
+
+            if (HasContractEventDeclaration(context, symbol))
+                continue;
+
+            context.ReportDiagnostic(Diagnostic.Create(
+                EventRule, variable.Identifier.GetLocation(), symbol.Name));
+        }
+    }
+
+    private static void AnalyzeEvent(SyntaxNodeAnalysisContext context)
+    {
+        var eventDeclaration = (EventDeclarationSyntax)context.Node;
+        if (GetFolder(context, eventDeclaration.SyntaxTree) != Folder.Implementation)
+            return;
+
+        var symbol = context.SemanticModel.GetDeclaredSymbol(eventDeclaration, context.CancellationToken);
+        if (symbol?.DeclaredAccessibility != Accessibility.Public ||
+            HasContractEventDeclaration(context, symbol))
+            return;
+
+        context.ReportDiagnostic(Diagnostic.Create(
+            EventRule, eventDeclaration.Identifier.GetLocation(), symbol.Name));
+    }
+
+    private static bool HasContractEventDeclaration(
+        SyntaxNodeAnalysisContext context, IEventSymbol symbol)
+    {
+        var declaration = symbol.PartialDefinitionPart;
+        return declaration != null && declaration.DeclaringSyntaxReferences
+            .Any(reference => GetFolder(context, reference.SyntaxTree) == Folder.Contracts);
     }
 
     private static void AnalyzeType(SyntaxNodeAnalysisContext context)
