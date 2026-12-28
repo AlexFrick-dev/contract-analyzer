@@ -27,9 +27,13 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         "CT004", "Public type has no valid contract declaration",
         "Public type '{0}' must be declared in Contracts; only class, struct, interface, and record types may also appear in Implementation",
         "Contracts", DiagnosticSeverity.Error, isEnabledByDefault: true);
+    private static readonly DiagnosticDescriptor PrimaryConstructorRule = new(
+        "CT005", "Primary constructor is not allowed in implementation",
+        "Primary constructor on type '{0}' is not allowed in Implementation",
+        "Contracts", DiagnosticSeverity.Error, isEnabledByDefault: true);
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(Rule, PropertyRule, ConstructorRule, TypeRule);
+        ImmutableArray.Create(Rule, PropertyRule, ConstructorRule, TypeRule, PrimaryConstructorRule);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -120,7 +124,15 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
 
         var symbol = context.SemanticModel.GetDeclaredSymbol(
             context.Node, context.CancellationToken) as INamedTypeSymbol;
-        if (symbol?.DeclaredAccessibility != Accessibility.Public)
+        if (symbol == null)
+            return;
+
+        var primaryConstructor = GetPrimaryConstructorParameterList(context.Node);
+        if (primaryConstructor != null)
+            context.ReportDiagnostic(Diagnostic.Create(
+                PrimaryConstructorRule, primaryConstructor.GetLocation(), symbol.Name));
+
+        if (symbol.DeclaredAccessibility != Accessibility.Public)
             return;
 
         var hasAllowedContractPart = context.Node is TypeDeclarationSyntax &&
@@ -141,6 +153,14 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         };
         context.ReportDiagnostic(Diagnostic.Create(TypeRule, location, symbol.Name));
     }
+
+    private static ParameterListSyntax? GetPrimaryConstructorParameterList(SyntaxNode node) => node switch
+    {
+        ClassDeclarationSyntax declaration => declaration.ParameterList,
+        StructDeclarationSyntax declaration => declaration.ParameterList,
+        RecordDeclarationSyntax declaration => declaration.ParameterList,
+        _ => null
+    };
 
     private static bool InFolder(SyntaxTree tree, string name) =>
         ("/" + tree.FilePath.Replace('\\', '/')).IndexOf(
