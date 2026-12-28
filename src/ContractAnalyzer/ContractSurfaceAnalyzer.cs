@@ -45,7 +45,8 @@ public sealed class ContractSurfaceAnalyzer : DiagnosticAnalyzer
         context.RegisterSyntaxNodeAction(AnalyzeConstructor, SyntaxKind.ConstructorDeclaration);
         context.RegisterSyntaxNodeAction(AnalyzeType,
             SyntaxKind.ClassDeclaration, SyntaxKind.StructDeclaration, SyntaxKind.InterfaceDeclaration,
-            SyntaxKind.RecordDeclaration, SyntaxKind.EnumDeclaration, SyntaxKind.DelegateDeclaration);
+            SyntaxKind.RecordDeclaration, SyntaxKind.RecordStructDeclaration,
+            SyntaxKind.EnumDeclaration, SyntaxKind.DelegateDeclaration);
     }
 
     private static void AnalyzeMethod(SyntaxNodeAnalysisContext context)

@@ -14,7 +14,10 @@ public partial interface MissingInterface { }
 
 #if BREAK_CT004_RECORD
 public partial record MissingRecord { }
-public partial record struct MissingRecordStruct { }
+#endif
+
+#if BREAK_CT004_RECORD_STRUCT
+public record struct MissingRecordStruct(int X);
 #endif
 
 #if BREAK_CT004_ENUM

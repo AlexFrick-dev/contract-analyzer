@@ -64,6 +64,7 @@ $scenarios = @(
     @{ Name = 'CT004Struct'; Expected = @('CT004') },
     @{ Name = 'CT004Interface'; Expected = @('CT004') },
     @{ Name = 'CT004Record'; Expected = @('CT004') },
+    @{ Name = 'CT004RecordStruct'; Expected = @('CT004', 'CT005') },
     @{ Name = 'CT004Enum'; Expected = @('CT004') },
     @{ Name = 'CT004Delegate'; Expected = @('CT004') },
     @{ Name = 'CT005'; Expected = @('CT005') },

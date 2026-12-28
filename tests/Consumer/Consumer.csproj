@@ -14,6 +14,7 @@
     <DefineConstants Condition="'$(ContractScenario)' == 'CT004Struct'">$(DefineConstants);BREAK_CT004_STRUCT</DefineConstants>
     <DefineConstants Condition="'$(ContractScenario)' == 'CT004Interface'">$(DefineConstants);BREAK_CT004_INTERFACE</DefineConstants>
     <DefineConstants Condition="'$(ContractScenario)' == 'CT004Record'">$(DefineConstants);BREAK_CT004_RECORD</DefineConstants>
+    <DefineConstants Condition="'$(ContractScenario)' == 'CT004RecordStruct'">$(DefineConstants);BREAK_CT004_RECORD_STRUCT</DefineConstants>
     <DefineConstants Condition="'$(ContractScenario)' == 'CT004Enum'">$(DefineConstants);BREAK_CT004_ENUM</DefineConstants>
     <DefineConstants Condition="'$(ContractScenario)' == 'CT004Delegate'">$(DefineConstants);BREAK_CT004_DELEGATE</DefineConstants>
     <DefineConstants Condition="'$(ContractScenario)' == 'CT005'">$(DefineConstants);BREAK_CT005</DefineConstants>
